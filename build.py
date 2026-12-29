@@ -1,0 +1,282 @@
+"""Bina index.html (HyperFrames) daripada script.py.
+
+PREVIEW=1 (lalai)  : tera kecil PREVIEW + kod masa di penjuru.
+vo/timings.json    : jika wujud {"id": {"start": s, "words": [[mula, tamat], ...]}} – masa sebenar suara asal
+                     digunakan menggantikan anggaran; vo/voice.wav dimasukkan sebagai trek suara.
+"""
+import html, json, os, re
+from script import SEGMENTS
+ROOT = os.path.dirname(os.path.abspath(__file__)); os.makedirs(f"{ROOT}/build", exist_ok=True)
+PREVIEW = os.environ.get("PREVIEW", "1") == "1"
+XF = 0.7                    # tempoh dissolve
+RATE = 5.9                  # suku kata/saat – rentak bacaan dokumentari
+LEN = json.load(open(f"{ROOT}/lengths.json"))
+VO = json.load(open(f"{ROOT}/vo/timings.json")) if os.path.exists(f"{ROOT}/vo/timings.json") else None
+
+
+def syl(w):
+    if re.fullmatch(r"[A-Z]{2,4}", w.strip(".,!–")) and not re.search("[AEIOU].*[AEIOU]", w): return 3
+    return max(1, len(re.findall(r"[aeiou]", re.sub("ai|au|oi", "a", w.lower()))))
+
+
+t, segs, shots, cues = 0.0, [], [], []
+for s in SEGMENTS:
+    s = dict(s); start = t; cur = t + s.get("pre", 0.35)
+    chunks = []; wi = 0
+    for ch in [c.strip() for c in s["text"].split("|") if c.strip()]:
+        ws, hl = [], False
+        for tok in ch.split():
+            on = hl or tok.startswith("*") or "*" in tok
+            if tok.count("*") == 1: hl = not hl
+            w = tok.replace("*", "")
+            d = syl(w) / RATE + 0.03
+            if VO: a, b = VO[s["id"]]["words"][wi]
+            else: a, b = cur, cur + d
+            ws.append(dict(w=w, a=round(a, 3), b=round(b, 3), hl=on)); wi += 1
+            cur = b + (.42 if w.endswith("...") else .34 if re.search(r"[.!]$", w) else .2 if w.endswith(",") else 0)
+        cur += .06
+        chunks.append(ws)
+    end = cur + s.get("gap", .5) + s.get("hold", 0)
+    s.update(start=round(start, 3), end=round(end, 3), chunks=chunks); segs.append(s); t = end
+TOTAL = round(t, 2)
+
+problems = []
+for i, s in enumerate(segs):
+    W = sum(x[2] for x in s["shots"]); c = s["start"]; D = s["end"] - s["start"]
+    for j, (src, tin, w, mv, tr) in enumerate(s["shots"]):
+        d = D * w / W; last = i == len(segs) - 1 and j == len(s["shots"]) - 1
+        dur = d + (0 if last else XF)                 # ekor bertindih di bawah syot berikut
+        n = len(shots); jpg = src.endswith("JPG")
+        if not jpg and tin + dur > LEN[src]:
+            alt = LEN[src] - dur - .05
+            if alt < 0: problems.append(f"{s['id']} {src}: perlu {dur:.1f}s, klip {LEN[src]:.1f}s")
+            tin = max(0, alt)
+        shots.append(dict(n=n, seg=s["id"], src=src, **{"in": round(tin, 3)}, start=round(c, 3), dur=round(min(dur, TOTAL - c), 3),
+                          body=round(d, 3), mv=mv, tr=tr, file=f"s{n:02d}_{src.replace('.JPG','')}" + (".jpg" if jpg else ".mp4")))
+        if n: cues.append([round(c + XF / 2, 3), {"fade": "soft", "zoom": "whoosh", "wipe": "whoosh"}[tr]])
+        c += d
+if problems: print("KLIP TERLALU PENDEK:\n  " + "\n  ".join(problems))
+json.dump(shots, open(f"{ROOT}/build/shots.json", "w"), indent=1)
+
+S = {s["id"]: s for s in segs}
+def wt(sid, word, k=0):
+    """Masa sesuatu perkataan disebut."""
+    return [w["a"] for c in S[sid]["chunks"] for w in c if word.lower() in w["w"].lower()][k]
+
+H, J = [], []        # html, js
+def clip(id, a, b, cls, inner, z=20):
+    H.append(f'<div id="{id}" class="clip {cls}" data-start="{a:.3f}" data-duration="{b-a:.3f}" data-track-index="{z}" style="z-index:{z+100}">{inner}</div>')
+def tw(sel, fr, to, at, d, ease="power3.out"):
+    J.append(f'tl.fromTo({json.dumps(sel)},{json.dumps(fr)},{json.dumps({**to,"duration":round(d,3),"ease":ease,"immediateRender":True})},{at:.3f});')
+def out(sel, at, d=.45, **to):
+    J.append(f'tl.to({json.dumps(sel)},{json.dumps({"opacity":0,"duration":d,"ease":"power2.in",**to})},{at:.3f});')
+
+# ---------------- SYOT ----------------
+for s in shots:
+    i, a, d = f"s{s['n']:02d}", s["start"], s["dur"]
+    attr = f'id="{i}v" class="clip media" data-start="{a:.3f}" data-duration="{d:.3f}" data-track-index="{s["n"]%2}" src="assets/clips/{s["file"]}"'
+    m = f'<img {attr} alt="">' if s["file"].endswith("jpg") else f'<video {attr} data-media-start="0" muted playsinline></video>'
+    H.append(f'<div id="{i}" class="shot" style="z-index:{s["n"]+1}"><div id="{i}k" class="kb" data-layout-allow-overflow>{m}</div></div>')
+    photo = s["file"].endswith("jpg"); z0, z1 = (1.0, 1.09) if not photo else (1.0, 1.12)
+    f, g = {"in": (dict(scale=z0), dict(scale=z1)), "out": (dict(scale=1.12), dict(scale=1.0)),
+            "left": (dict(scale=1.08, xPercent=2.5), dict(scale=1.08, xPercent=-2.5)),
+            "right": (dict(scale=1.08, xPercent=-2.5), dict(scale=1.08, xPercent=2.5)),
+            "up": (dict(scale=1.08, yPercent=2.2), dict(scale=1.04, yPercent=-1))}[s["mv"]]
+    tw(f"#{i}k", f, g, a, d, "sine.inOut" if s["mv"] in ("left", "right") else "none")
+    if s["n"] == 0: tw(f"#{i}", dict(opacity=0), dict(opacity=1), a, 1.6, "power1.inOut")
+    elif s["tr"] == "fade": tw(f"#{i}", dict(opacity=0), dict(opacity=1), a, XF, "power1.inOut")
+    elif s["tr"] == "zoom":
+        tw(f"#{i}", dict(opacity=0, scale=1.16), dict(opacity=1, scale=1), a, XF + .15, "power2.out")
+    else:
+        tw(f"#{i}", dict(clipPath="polygon(0% 0%,0% 0%,-20% 100%,-20% 100%)"), dict(clipPath="polygon(0% 0%,120% 0%,100% 100%,-20% 100%)"), a, XF, "power2.inOut")
+        clip(f"{i}w", a, a + XF, "sweep", "<i></i>", 70)
+        tw(f"#{i}w i", dict(xPercent=-60, opacity=.9), dict(xPercent=1300, opacity=.2), a, XF, "power2.inOut")
+
+# ---------------- KAPSYEN ----------------
+NOCAP = {"hook", "title", "reveal", "kinetic", "closing"}
+n = 0
+for s in segs:
+    if s.get("mode") in NOCAP: continue
+    a0 = s["chunks"][0][0]["a"] - .25; b0 = s["chunks"][-1][-1]["b"] + .45
+    clip(f"sc_{s['id']}", a0, b0, "scrim", "<i></i>", 60)
+    tw(f"#sc_{s['id']} i", dict(opacity=0), dict(opacity=1), a0, .4); out(f"#sc_{s['id']} i", b0 - .4, .38)
+    for k, c in enumerate(s["chunks"]):
+        a = c[0]["a"] - .12
+        b = s["chunks"][k + 1][0]["a"] - .13 if k + 1 < len(s["chunks"]) else c[-1]["b"] + .45
+        clip(f"c{n:03d}", a, b, "cap" + " alt" * (n % 2), "<p>" + " ".join(f'<span class="{"hl" if w["hl"] else "w"}">{html.escape(w["w"])}</span>' for w in c) + "</p>", 65)
+        tw(f"#c{n:03d} p", dict(opacity=0, y=10), dict(opacity=1, y=0), a, .2, "power2.out")
+        for q, w in enumerate(c):
+            tw(f"#c{n:03d} span:nth-child({q+1})", dict(opacity=.34, y=5), dict(opacity=1, y=0), max(a, w["a"] - .1), .26)
+        out(f"#c{n:03d} p", b - .13, .12)
+        n += 1
+
+def lines(cls, items): return "".join(f'<div class="mask {cls}"><span>{x}</span></div>' for x in items)
+
+# ---------------- HOOK ----------------
+s = S["hook"]; a, b = s["start"], s["end"] + .1
+ws = [w for c in s["chunks"] for w in c]
+br = 3
+clip("hook", a, b, "center", '<div class="veil"></div><p class="serif">' + " ".join(
+    ("<br>" if q == br else "") + f'<span class="{"hl" if w["hl"] else "w"}">{w["w"]}</span>' for q, w in enumerate(ws)) + "</p>", 40)
+for q, w in enumerate(ws):
+    J.append(f'tl.fromTo(document.querySelectorAll("#hook p span")[{q}],{{opacity:0,y:26,filter:"blur(8px)"}},{{opacity:1,y:0,filter:"blur(0px)",duration:.75,ease:"power3.out",immediateRender:true}},{w["a"]-.1:.3f});')
+tw("#hook p", dict(scale=1), dict(scale=1.05), a, b - a, "none"); out("#hook p", b - .5, .4)
+cues += [[ws[0]["a"], "soft"], [ws[-1]["a"], "tick"]]
+
+# ---------------- TAJUK ----------------
+s = S["title"]; a, b = s["start"] + .35, s["end"] + .25
+clip("ttl", a, b, "center", '<div class="veil dk"></div><div class="stack">' + lines("t1", ["PENANTIAN BERAKHIR,"]) + '<div class="rule"></div>' + lines("t1 grad", ["MASA DEPAN BERMULA"]) + "</div>", 40)
+tw("#ttl .veil", dict(opacity=0), dict(opacity=1), a, .5)
+tw("#ttl .mask:nth-child(1) span", dict(yPercent=115), dict(yPercent=0), a + .15, .9, "power4.out")
+tw("#ttl .rule", dict(scaleX=0), dict(scaleX=1), a + .6, .9, "power3.inOut")
+tw("#ttl .mask:nth-child(3) span", dict(yPercent=-115), dict(yPercent=0), a + .95, .9, "power4.out")
+tw("#ttl .stack", dict(scale=1), dict(scale=1.045), a, b - a, "none"); out("#ttl", b - .5)
+cues += [[a + .3, "impact"], [a + 1.05, "soft"]]
+
+# ---------------- TITLE REVEAL SEKOLAH ----------------
+s = S["inilah"]; tr_ = [x for x in shots if x["seg"] == "inilah"][1]["start"]
+iw = s["chunks"][0][0]
+clip("ini", iw["a"] - .1, tr_ + .3, "low", f'<p class="serif sm">{iw["w"]}</p>', 62)
+tw("#ini p", dict(opacity=0, y=20), dict(opacity=1, y=0), iw["a"] - .1, .5); out("#ini p", tr_, .28)
+a, b = tr_ + .2, s["end"] + .3
+def school(id, a, b):
+    clip(id, a, b, "center", '<div class="veil strong"></div><div class="stack">' + lines("t2", ["SEKOLAH MENENGAH KEBANGSAAN"]) + lines("t0", ["TUDAN"]) +
+         '<div class="place"><i></i><b>MIRI, SARAWAK</b><i></i></div></div>', 40)
+    tw(f"#{id} .veil", dict(opacity=0), dict(opacity=1), a, .5)
+    tw(f"#{id} .t2 span", dict(yPercent=115), dict(yPercent=0), a + .1, .8, "power4.out")
+    J.append(f'tl.fromTo("#{id} .t0 span",{{opacity:0,scale:1.25}},{{opacity:1,scale:1,duration:1.3,ease:"power3.out",immediateRender:true}},{a+.45:.3f});')
+    tw(f"#{id} .place i", dict(scaleX=0), dict(scaleX=1), a + 1.2, .8, "power3.inOut")
+    tw(f"#{id} .place b", dict(opacity=0, y=14), dict(opacity=1, y=0), a + 1.35, .6)
+    tw(f"#{id} .stack", dict(scale=1), dict(scale=1.05), a, b - a, "none")
+    cues.extend([[a + .5, "rise"], [a + .55, "impact"], [a + 1.4, "tick"]])
+school("reveal", a, b); out("#reveal", b - .5)
+
+ICON = dict(
+ plan='<path d="M8 6h22l10 10v26H8z"/><path d="M30 6v10h10M15 24h18M15 31h18M15 17h8"/>',
+ work='<path d="M7 34h34M11 34v-5a13 13 0 0 1 26 0v5M20 17v10M28 17v10M7 40h34"/>',
+ hand='<path d="M24 40 9 25a9 9 0 0 1 15-9 9 9 0 0 1 15 9z"/>',
+ done='<circle cx="24" cy="24" r="17"/><path d="m16 24 6 6 11-12"/>',
+ gov='<path d="M6 18 24 7l18 11zM10 18v18M19 18v18M29 18v18M38 18v18M6 41h36"/>',
+ school='<path d="M6 41V22l18-11 18 11v19zM20 41V30h8v11M24 11V5h7M13 27h3M32 27h3"/>',
+ star='<path d="m24 6 5.500 11.500 12.500 1.600-9.200 8.700 2.400 12.400L24 34l-11.200 6.200 2.400-12.400L6 19.100l12.500-1.600z"/>',
+ heart='<circle cx="24" cy="15" r="7"/><path d="M9 41c0-9 6-14 15-14s15 5 15 14"/>',
+ climb='<path d="M6 41 20 20l8 10 5-7 9 18zM20 20V8l9 4-9 4"/>')
+ico = lambda k: f'<svg viewBox="0 0 48 48">{ICON[k]}</svg>'
+
+# ---------------- GARIS MASA ----------------
+a, b = S["sebalik"]["start"] + .3, S["penantian"]["end"] + .25
+nodes = [("plan", "Perancangan", wt("sebalik", "perancangan")), ("work", "Usaha", wt("sebalik", "usaha")),
+         ("hand", "Komitmen", wt("sebalik", "komitmen")), ("done", "Titik penyelesaian", wt("penantian", "titik"))]
+clip("time", a, b, "panel", '<div class="veil strong"></div><h3>Sebuah perjalanan panjang</h3><div class="line"><i></i></div>' +
+     "".join(f'<div class="node" style="left:{330+q*420}px"><div class="dot">{ico(k)}</div><b>{l}</b></div>' for q, (k, l, _) in enumerate(nodes)), 40)
+tw("#time .veil", dict(opacity=0), dict(opacity=1), a, .6); tw("#time h3", dict(opacity=0, y=18), dict(opacity=1, y=0), a + .3, .7)
+tw("#time .line", dict(opacity=0), dict(opacity=1), a + .3, .5)
+p = 0
+for q, (_, _, tt) in enumerate(nodes):
+    J.append(f'tl.fromTo("#time .line i",{{scaleX:{p:.4f}}},{{scaleX:{q/3:.4f},duration:.8,ease:"power2.inOut",immediateRender:{"true" if q==0 else "false"}}},{tt-.7:.3f});'); p = q / 3
+    tw(f"#time .node:nth-of-type({q+3})", dict(opacity=0, y=26), dict(opacity=1, y=0), tt - .1, .6); cues.append([tt, "tick"])
+out("#time", b - .45)
+
+# ---------------- ALIRAN PENYERAHAN ----------------
+a, b = S["serah1"]["start"] + .3, S["serah3"]["end"] + .3
+cards = [("work", "Pihak Kontraktor", wt("serah1", "kontraktor")), ("gov", "Kementerian Pendidikan Malaysia", wt("serah1", "Kementerian")),
+         ("gov", "Jabatan Pendidikan Negeri Sarawak", wt("serah2", "Jabatan")), ("school", "Pejabat Pendidikan Daerah Miri", wt("serah3", "Pejabat"))]
+clip("flow", a, b, "panel", '<div class="veil strong"></div><h3>Tiga peringkat penyerahan</h3>' +
+     "".join(f'<div class="card" id="fc{q}" style="left:{150+q*430}px"><div class="glow"></div>{ico(k)}<b>{l}</b></div>' for q, (k, l, _) in enumerate(cards)) +
+     "".join(f'<div class="arrow" id="fa{q}" style="left:{480+q*430}px"><em>{q+1}</em><s><i></i></s><u></u></div>' for q in range(3)), 40)
+tw("#flow .veil", dict(opacity=0), dict(opacity=1), a, .6); tw("#flow h3", dict(opacity=0, y=18), dict(opacity=1, y=0), a + .3, .7)
+for q, (_, _, tt) in enumerate(cards):
+    tw(f"#fc{q}", dict(opacity=0, y=40, scale=.94), dict(opacity=1, y=0, scale=1), tt - .1, .7); cues.append([tt + .05, "tick"])
+    tw(f"#fc{q} .glow", dict(opacity=0), dict(opacity=1), tt, .5)
+    if q < 3: J.append(f'tl.to("#fc{q} .glow",{{opacity:.0,duration:.6}},{cards[q+1][2]+.4:.3f});')
+    if q:
+        at = tt - .75
+        tw(f"#fa{q-1} em", dict(opacity=0, scale=.4), dict(opacity=1, scale=1), at, .5, "back.out(1.6)")
+        tw(f"#fa{q-1} i", dict(scaleX=0), dict(scaleX=1), at + .1, .65, "power2.inOut")
+        tw(f"#fa{q-1} u", dict(opacity=0, x=-14), dict(opacity=1, x=0), at + .55, .3); cues.append([at + .45, "soft"])
+out("#flow", b - .5)
+
+# ---------------- KINETIK: TIGA / SATU / SATU ----------------
+s = S["tiga"]; a, b = s["start"] + .2, s["end"] + .25
+rows = ""
+for c in s["chunks"]:
+    rows += f'<div class="krow"><strong>{c[0]["w"]}</strong><span>{" ".join(w["w"] for w in c[1:])}</span></div>'
+clip("kin", a, b, "panel", f'<div class="veil strong"></div><div class="krows">{rows}</div>', 41)
+tw("#kin .veil", dict(opacity=0), dict(opacity=1), a, .5)
+for q, c in enumerate(s["chunks"]):
+    r = f"#kin .krow:nth-child({q+1})"
+    tw(r + " strong", dict(opacity=0, x=-60), dict(opacity=1, x=0), c[0]["a"] - .1, .6); tw(r + " span", dict(opacity=0, x=40), dict(opacity=1, x=0), c[1]["a"] - .1, .7)
+    cues.append([c[0]["a"], "tick"])
+cues.append([s["chunks"][2][0]["a"], "impact"]); out("#kin", b - .5)
+
+# ---------------- NAMA PEMIMPIN ----------------
+sh = [x for x in shots if x["seg"] == "antara"][1]
+nm = [("Yang Berhormat", "Chiew", wt("antara", "Yang", 1)), ("Yang Berhormat", "Lee", wt("antara", "Yang", 2)),
+      ("Yang Berhormat", "Timbalan Menteri Pendidikan", wt("antara", "Yang", 3)), ("Datu", "Mashitah", wt("antara", "Datu"))]
+a, b = sh["start"] + .1, S["antara"]["end"] + .25
+clip("names", a, b, "panel", '<div class="veil strong"></div><h3>Meninjau sendiri perkembangan sekolah</h3><div class="grid">' +
+     "".join(f'<div class="nm"><i></i><small>{x}</small><b>{y}</b></div>' for x, y, _ in nm) + "</div>", 40)
+tw("#names .veil", dict(opacity=0), dict(opacity=1), a, .5); tw("#names h3", dict(opacity=0, y=18), dict(opacity=1, y=0), a + .2, .6)
+for q, (_, _, tt) in enumerate(nm):
+    r = f"#names .nm:nth-child({q+1})"
+    tw(r, dict(opacity=0, x=-34), dict(opacity=1, x=0), max(a + .2, tt - .1), .6); tw(r + " i", dict(scaleY=0), dict(scaleY=1), max(a + .2, tt - .05), .5); cues.append([tt, "tick"])
+out("#names", b - .45)
+
+# ---------------- LABEL KEMUDAHAN ----------------
+fs = [x for x in shots if x["seg"] == "ruang"]
+for q, (l, x) in enumerate(zip(["Ruang pembelajaran", "Kemudahan sokongan", "Persekitaran sekolah"], fs)):
+    a, b = x["start"] + .35, x["start"] + x["body"] + .1
+    clip(f"lab{q}", a, b, "label", f"<i></i><b>{l}</b>", 45)
+    tw(f"#lab{q} i", dict(scaleY=0), dict(scaleY=1), a, .4); tw(f"#lab{q} b", dict(opacity=0, x=-24), dict(opacity=1, x=0), a + .12, .5); out(f"#lab{q}", b - .3, .28)
+
+# ---------------- MASA DEPAN MURID ----------------
+s = S["tempat"]; a, b = s["start"] + .2, s["end"] + .3
+dr = [("star", "Membina impian", wt("tempat", "impian")), ("heart", "Membentuk sahsiah", wt("tempat", "sahsiah")), ("climb", "Menghadapi cabaran", wt("tempat", "cabaran"))]
+pts = "".join(f'<u style="left:{(q*397)%1900}px;top:{(q*251)%1000+60}px;width:{3+q%4*2}px;height:{3+q%4*2}px"></u>' for q in range(34))
+clip("dream", a, b, "panel", f'<div class="veil strong"></div><div class="pts" id="pA">{pts}</div><div class="pts far" id="pB">{pts}</div><svg class="arc" viewBox="0 0 1920 1080"><path pathLength="1" d="M200 720 C 620 700, 1060 560, 1720 210"/></svg>' +
+     "".join(f'<div class="dn" style="left:{x}px;top:{y}px"><div class="dot">{ico(k)}</div><b>{l}</b></div>' for (k, l, _), x, y in zip(dr, (330, 830, 1330), (585, 465, 290))), 40)
+tw("#dream .veil", dict(opacity=0), dict(opacity=1), a, .6); tw("#pA", dict(y=60, opacity=0), dict(y=-130, opacity=.85), a, b - a, "none"); tw("#pB", dict(y=20, opacity=0), dict(y=-50, opacity=.5), a, b - a, "none")
+tw("#dream path", dict(strokeDashoffset=1), dict(strokeDashoffset=0), a + .4, dr[2][2] - a, "sine.inOut")
+for q, (_, _, tt) in enumerate(dr):
+    tw(f"#dream .dn:nth-of-type({q+4})", dict(opacity=0, y=34, scale=.9), dict(opacity=1, y=0, scale=1), tt - .1, .7); cues.append([tt, "tick"])
+out("#dream", b - .5)
+
+# ---------------- PENUTUP ----------------
+s = S["tutup"]; c = s["chunks"]; sh = [x for x in shots if x["seg"] == "tutup"]; a = s["start"] + .2; fin = c[4][0]["a"] - .5
+clip("close", a, fin + .45, "center", '<div class="veil strong"></div><div class="stack"><div class="c0">SMK Tudan.</div><div class="c1">Penantian berakhir, <span class="hl">masa depan bermula.</span></div>'
+     '<div class="c2"><b>Bersama</b> membina <span class="hl">potensi.</span></div><div class="c2"><b>Bersama</b> mencipta <span class="hl">kecemerlangan!</span></div></div>', 40)
+tw("#close .veil", dict(opacity=0), dict(opacity=1), a, .5)
+for q in range(4):
+    tw(f"#close .stack div:nth-child({q+1})", dict(opacity=0, y=30), dict(opacity=1, y=0), c[q][0]["a"] - .1, .8); cues.append([c[q][0]["a"], "tick"])
+out("#close .stack", fin, .4); 
+# tajuk akhir: "SMK TUDAN – MIRI, SARAWAK."
+clip("final", fin + .1, TOTAL, "center", '<div class="veil strong"></div><div class="stack">' + lines("t0 sm0", ["SMK TUDAN"]) + '<div class="place"><i></i><b>MIRI, SARAWAK</b><i></i></div></div>', 42)
+f0 = fin + .1
+tw("#final .veil", dict(opacity=0), dict(opacity=1), f0, .5)
+J.append(f'tl.fromTo("#final .t0 span",{{opacity:0,scale:1.25}},{{opacity:1,scale:1,duration:1.5,ease:"power3.out",immediateRender:true}},{f0+.35:.3f});')
+tw("#final .place i", dict(scaleX=0), dict(scaleX=1), f0 + 1.3, .9, "power3.inOut"); tw("#final .place b", dict(opacity=0, y=14), dict(opacity=1, y=0), f0 + 1.45, .7)
+tw("#final .stack", dict(scale=1), dict(scale=1.05), f0, TOTAL - f0, "none")
+cues += [[f0 + .5, "rise"], [f0 + .5, "impact"]]
+clip("black", TOTAL - 1.4, TOTAL, "blk", "<i></i>", 90); tw("#black i", dict(opacity=0), dict(opacity=1), TOTAL - 1.4, 1.3, "power1.inOut")
+
+cues.sort(); json.dump(dict(total=TOTAL, cues=cues), open(f"{ROOT}/build/cues.json", "w"))
+audio = f'<audio id="sfx" src="assets/sfx/sfx.wav" data-start="0" data-duration="{TOTAL}" data-volume="1"></audio>'
+if VO: audio += f'<audio id="voice" src="vo/voice.wav" data-start="0" data-duration="{TOTAL}" data-volume="1"></audio>'
+if PREVIEW:
+    clip("pv", 0, TOTAL, "pv", 'PREVIEW <b id="tc">00:00</b>', 95)
+    J.append('const tc=document.getElementById("tc"),o={s:0};tl.to(o,{s:%s,duration:%s,ease:"none",onUpdate(){const s=Math.floor(o.s+1e-4);tc.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%%60).padStart(2,"0")}},0);' % (TOTAL, TOTAL))
+css = open(f"{ROOT}/style.css").read()
+open(f"{ROOT}/index.html", "w").write(f'''<!doctype html>
+<html lang="ms"><head><meta charset="UTF-8"><meta name="viewport" content="width=1920, height=1080">
+<title>SMK Tudan - Video Pengenalan</title><script src="assets/gsap.min.js"></script><style>{css}</style></head>
+<body><div id="root" data-composition-id="main" data-start="0" data-duration="{TOTAL}" data-width="1920" data-height="1080">
+{chr(10).join(H)}
+{audio}
+</div><script>
+window.__timelines = window.__timelines || {{}};
+const tl = gsap.timeline({{ paused: true }});
+{chr(10).join(J)}
+window.__timelines["main"] = tl;
+</script></body></html>''')
+print(f"jumlah {TOTAL}s ({int(TOTAL//60)}:{TOTAL%60:04.1f}), {len(shots)} syot, {n} kapsyen")
+for s in segs: print(f"{s['start']:7.2f} {s['id']}")

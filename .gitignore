@@ -1,0 +1,10 @@
+# Bahan video asal, klip terproses dan hasil render tidak disimpan dalam git
+source
+assets/clips/
+renders/
+node_modules/
+snapshots/
+.hyperframes/
+__pycache__/
+build/
+assets/sfx/sfx.wav
