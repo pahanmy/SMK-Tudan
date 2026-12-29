@@ -43,6 +43,9 @@ for s in SEGMENTS:
             cur = b + (.42 if w.endswith("...") else .34 if re.search(r"[.!]$", w) else .2 if w.endswith(",") else 0)
         cur += .06
         chunks.append(ws)
+    if VO and s["id"] == "title" and "title" in VO:   # tajuk turut dibaca oleh narator
+        u = VO["title"][0]; s["say"] = start + .75; place.append(dict(file=u["file"], at=round(s["say"], 3)))
+        s["line2"] = s["say"] + u["words"][2][0]; s["hold"] = .4 + u["dur"] + .9
     end = cur + s.get("gap", .5) + s.get("hold", 0)
     s.update(start=round(start, 3), end=round(end, 3), chunks=chunks); segs.append(s); t = end
 TOTAL = round(t, 2)
@@ -68,7 +71,7 @@ for i, s in enumerate(segs):
         c += d
 if problems: print("KLIP TERLALU PENDEK:\n  " + "\n  ".join(problems))
 json.dump(shots, open(f"{ROOT}/build/shots.json", "w"), indent=1)
-json.dump(dict(total=TOTAL, place=place), open(f"{ROOT}/build/voice.json", "w"), indent=1)
+json.dump(dict(total=TOTAL, place=place, segs=[[s["id"], s["start"], s["end"]] for s in segs]), open(f"{ROOT}/build/voice.json", "w"), indent=1)
 
 S = {s["id"]: s for s in segs}
 def wt(sid, word, k=0):
@@ -139,11 +142,12 @@ cues += [[ws[0]["a"], "soft"], [ws[-1]["a"], "tick"]]
 s = S["title"]; a, b = s["start"] + .35, s["end"] + .25
 clip("ttl", a, b, "center", '<div class="veil dk"></div><div class="stack">' + lines("t1", ["PENANTIAN BERAKHIR,"]) + '<div class="rule"></div>' + lines("t1 grad", ["MASA DEPAN BERMULA"]) + "</div>", 40)
 tw("#ttl .veil", dict(opacity=0), dict(opacity=1), a, .5)
-tw("#ttl .mask:nth-child(1) span", dict(yPercent=115), dict(yPercent=0), a + .15, .9, "power4.out")
-tw("#ttl .rule", dict(scaleX=0), dict(scaleX=1), a + .6, .9, "power3.inOut")
-tw("#ttl .mask:nth-child(3) span", dict(yPercent=-115), dict(yPercent=0), a + .95, .9, "power4.out")
+l1, l2 = s.get("say", a + .3) - .15, s.get("line2", a + 1.1) - .15
+tw("#ttl .mask:nth-child(1) span", dict(yPercent=115), dict(yPercent=0), l1, .9, "power4.out")
+tw("#ttl .rule", dict(scaleX=0), dict(scaleX=1), l1 + .5, .9, "power3.inOut")
+tw("#ttl .mask:nth-child(3) span", dict(yPercent=-115), dict(yPercent=0), l2, .9, "power4.out")
 tw("#ttl .stack", dict(scale=1), dict(scale=1.045), a, b - a, "none"); out("#ttl", b - .5)
-cues += [[a + .3, "impact"], [a + 1.05, "soft"]]
+cues += [[l1 + .15, "impact"], [l2 + .1, "soft"]]
 
 # ---------------- TITLE REVEAL SEKOLAH ----------------
 s = S["inilah"]; tr_ = [x for x in shots if x["seg"] == "inilah"][1]["start"]
@@ -274,6 +278,7 @@ clip("black", TOTAL - 1.4, TOTAL, "blk", "<i></i>", 90); tw("#black i", dict(opa
 cues.sort(); json.dump(dict(total=TOTAL, cues=cues), open(f"{ROOT}/build/cues.json", "w"))
 audio = f'<audio id="sfx" src="assets/sfx/sfx.wav" data-start="0" data-duration="{TOTAL}" data-volume="{0.6 if VO else 1}"></audio>'
 if VO: audio += f'<audio id="voice" src="vo/voice.wav" data-start="0" data-duration="{TOTAL}" data-volume="1"></audio>'
+if os.path.exists(f"{ROOT}/music.py"): audio += f'<audio id="music" src="assets/music/bed.wav" data-start="0" data-duration="{TOTAL}" data-volume="1"></audio>'
 if PREVIEW:
     clip("pv", 0, TOTAL, "pv", 'PREVIEW <b id="tc">00:00</b>', 95)
     J.append('const tc=document.getElementById("tc"),o={s:0};tl.to(o,{s:%s,duration:%s,ease:"none",onUpdate(){const s=Math.floor(o.s+1e-4);tc.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%%60).padStart(2,"0")}},0);' % (TOTAL, TOTAL))
