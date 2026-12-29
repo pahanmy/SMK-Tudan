@@ -5,10 +5,12 @@ import numpy as np
 from script import SEGMENTS
 ROOT = os.path.dirname(os.path.abspath(__file__)); wavp, wj = sys.argv[1:3]
 f = wave.open(wavp); SR = f.getframerate(); x = np.frombuffer(f.readframes(-1), "<i2").astype(float) / 32768
-N = lambda s: {"snk": "smk", "ciu": "chiew", "li": "lee", "masyitah": "mashitah"}.get(re.sub("[^a-z]", "", s.lower()), re.sub("[^a-z]", "", s.lower()))
+MAP = dict(snk="smk", ciu="chiew", chiu="chiew", chun="choon", li="lee", muhammad="mohamad", dato="datuk", dua="ii")   # ejaan pengecaman -> skrip
+def N(s): s = re.sub("[^a-z0-9]", "", s.lower()).replace("2", "ii"); return MAP.get(s, s)
 H = []
 for w, a, b in json.load(open(wj)):                       # "anak" + "-anak" -> satu perkataan
     if w.startswith("-") and H: H[-1] = [H[-1][0] + w, H[-1][1], b]
+    elif w.lower() == "disinilah": H += [["Di", a, a + .12], ["sinilah", a + .12, b]]
     else: H.append([w, a, b])
 E = [("title", w) for w in "Penantian berakhir, masa depan bermula.".split()] + \
     [(s["id"], w) for s in SEGMENTS for w in s["text"].replace("*", "").replace("|", " ").split()]

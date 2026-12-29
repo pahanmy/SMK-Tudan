@@ -61,11 +61,12 @@ SEGMENTS = [
          text="Usaha memastikan SMK Tudan *berfungsi dengan baik* | turut mendapat perhatian daripada | "
               "barisan *pemimpin tempatan* | dan *kepimpinan kerajaan*.",
          shots=[("0612", 1.4, 0.7, "in", "wipe"), ("0607", 0.6, 1, "in", "push"), ("FOTO4", 0, 1.3, "in", "zoom")]),
-    dict(id="antara", mode="names", gap=2.2,
+    dict(id="antara", mode="names", gap=1.2,
          text="Antara yang telah hadir *meninjau sendiri* | perkembangan serta keperluan sekolah ialah | "
-              "Yang Berhormat *Chiew*, | Yang Berhormat *Lee*, | Yang Berhormat *Timbalan Menteri Pendidikan* | "
-              "serta Datuk *Masyati*.",
-         shots=[("0634", 0.1, 0.28, "in", "push"), ("FOTO1", 0, 0.72, "in", "zoom")]),
+              "Yang Berhormat *Chiew Choon Man*, | Yang Berhormat *Dato Sri Lee Kim Shin*, | "
+              "Yang Berhormat *Datuk Mohamad bin Alamin*, | Timbalan Menteri Pendidikan II Malaysia, | "
+              "serta *Datuk Masyati binti Abang Ibrahim* | dari Kementerian Pendidikan Malaysia.",
+         shots=[("0634", 0.1, 0.2, "in", "push"), ("FOTO1", 0, 0.8, "in", "zoom")]),
     dict(id="kunjungan",
          text="Kunjungan ini mencerminkan *perhatian* | terhadap *pembangunan*, kemudahan | "
               "dan *kelancaran pengoperasian* sekolah.",
@@ -99,7 +100,7 @@ SEGMENTS = [
     dict(id="bimbingan", gap=1.0,
          text="Dengan bimbingan *guru*, | sokongan *ibu bapa* | dan kerjasama *masyarakat*, | "
               "SMK Tudan berhasrat menjadi sebahagian | daripada *perjalanan kejayaan* setiap murid.",
-         shots=[("0658", 0.3, 0.8, "in", "push"), ("0615", 0.1, 0.8, "in", "push"), ("0660", 0.4, 1.4, "right", "zoom")]),
+         shots=[("0658", 0.3, 0.7, "in", "push"), ("0615", 0.1, 0.8, "in", "push"), ("0660", 0.4, 1.4, "right", "zoom")]),
 
     # ---------- JEMPUTAN ----------
     dict(id="kepada", text="Kepada *ibu bapa* dan *penjaga* | di sekitar daerah Miri...", gap=0.8,
@@ -128,4 +129,4 @@ KAD_MASA = [("0613", 0.4), ("0663", 0.6), ("0661", 0.4), ("0602", 60)]
 PEMIMPIN = [("YB Chiew Choon Man", "Ahli Parlimen P219 Miri<br>Timbalan Menteri Pelancongan, Seni dan Budaya Malaysia", "Yang", 1),
             ("YB Dato Sri Lee Kim Shin", "ADUN N.75 Senadin, Miri, Sarawak", "Yang", 2),
             ("YB Datuk Mohamad bin Alamin", "Timbalan Menteri Pendidikan II Malaysia", "Yang", 3),
-            ("Datuk Masyati binti Abang Ibrahim", "Kementerian Pendidikan Malaysia", "Datu", 0)]
+            ("Datuk Masyati binti Abang Ibrahim", "Kementerian Pendidikan Malaysia", "serta", 1)]
