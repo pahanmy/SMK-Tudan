@@ -64,9 +64,10 @@ SEGMENTS = [
     dict(id="antara", mode="names", gap=1.2,
          text="Antara yang telah hadir *meninjau sendiri* | perkembangan serta keperluan sekolah ialah | "
               "Yang Berhormat *Chiew Choon Man*, | Yang Berhormat *Dato Sri Lee Kim Shin*, | "
-              "Yang Berhormat *Datuk Mohamad bin Alamin*, | Timbalan Menteri Pendidikan II Malaysia, | "
-              "serta *Datuk Masyati binti Abang Ibrahim* | dari Kementerian Pendidikan Malaysia.",
-         shots=[("0634", 0.1, 0.2, "in", "push"), ("FOTO1", 0, 0.8, "in", "zoom")]),
+              "serta Yang Berhormat *Datuk Mohamad bin Alamin*, | yang pernah berkhidmat sebagai | *Timbalan Menteri Pendidikan II Malaysia*. | "
+              "Turut memberikan *perhatian* terhadap | pembangunan dan keperluan sekolah ialah | "
+              "*Datuk Masyati binti Abang Ibrahim* | dari Kementerian Pendidikan Malaysia.",
+         shots=[("0634", 0.1, 0.17, "in", "push"), ("FOTO1", 0, 0.83, "in", "zoom")]),
     dict(id="kunjungan",
          text="Kunjungan ini mencerminkan *perhatian* | terhadap *pembangunan*, kemudahan | "
               "dan *kelancaran pengoperasian* sekolah.",
@@ -129,4 +130,4 @@ KAD_MASA = [("0613", 0.4), ("0663", 0.6), ("0661", 0.4), ("0602", 60)]
 PEMIMPIN = [("YB Chiew Choon Man", "Ahli Parlimen P219 Miri<br>Timbalan Menteri Pelancongan, Seni dan Budaya Malaysia", "Yang", 1),
             ("YB Dato Sri Lee Kim Shin", "ADUN N.75 Senadin, Miri, Sarawak", "Yang", 2),
             ("YB Datuk Mohamad bin Alamin", "Pernah berkhidmat sebagai<br>Timbalan Menteri Pendidikan II Malaysia", "Yang", 3),
-            ("Datuk Masyati binti Abang Ibrahim", "Kementerian Pendidikan Malaysia", "serta", 1)]
+            ("Datuk Masyati binti Abang Ibrahim", "Kementerian Pendidikan Malaysia", "Masyati", 0)]

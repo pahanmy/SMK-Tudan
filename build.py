@@ -266,7 +266,7 @@ cues.append([s["chunks"][2][0]["a"], "impact"]); out("#kin", b - .5)
 # Dua gambar pertama dipapar bersama; tiada nama dilekatkan pada wajah tertentu.
 sh = [x for x in shots if x["seg"] == "antara"][1]
 nm = [(n_, j_, wt("antara", w_, k_)) for n_, j_, w_, k_ in PEMIMPIN]
-a, b = sh["start"] + .1, S["antara"]["end"] + .2; sw = nm[3][2] - .35
+a, b = sh["start"] + .1, S["antara"]["end"] + .2; sw = wt("antara", "Turut") - .2
 clip("names", a, b, "panel", '<div class="veil lite"></div>' + aura("names") + '<h3 class="side">Meninjau sendiri<br>perkembangan sekolah</h3><div class="col">' +
      "".join(f'<div class="nm"><i></i><b>{x}</b>' + (f'<small>{y}</small>' if y else "") + '</div>' for x, y, _ in nm) + "</div>", 40)
 aura_js("names", a, b)
