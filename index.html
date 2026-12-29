@@ -309,7 +309,6 @@ svg{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:
 <div id="close" class="clip center" data-start="237.440" data-duration="9.970" data-track-index="40" style="z-index:140"><div class="veil strong"></div><div class="stack"><div class="c0">SMK TUDAN.</div><div class="c1">Penantian berakhir, <span class="hl">masa depan bermula.</span></div><div class="c2"><b>Bersama</b> membina <span class="hl">potensi.</span></div><div class="c2"><b>Bersama</b> mencipta <span class="hl">kecemerlangan!</span></div></div></div>
 <div id="final" class="clip center" data-start="247.060" data-duration="8.340" data-track-index="42" style="z-index:142"><div class="veil strong"></div><div class="stack"><div class="mask t0 sm0"><span>SMK TUDAN</span></div><div class="place"><i></i><b>MIRI, SARAWAK</b><i></i></div></div></div>
 <div id="black" class="clip blk" data-start="254.000" data-duration="1.400" data-track-index="90" style="z-index:190"><i></i></div>
-<div id="pv" class="clip pv" data-start="0.000" data-duration="255.400" data-track-index="95" style="z-index:195">PREVIEW <b id="tc">00:00</b></div>
 <audio id="sfx" src="assets/sfx/sfx.wav" data-start="0" data-duration="255.4" data-volume="0.6"></audio><audio id="voice" src="vo/voice.wav" data-start="0" data-duration="255.4" data-volume="1"></audio><audio id="music" src="assets/music/bed.wav" data-start="0" data-duration="255.4" data-volume="1"></audio>
 </div><script>
 window.__timelines = window.__timelines || {};
@@ -1208,6 +1207,5 @@ tl.fromTo("#final .place i",{"scaleX": 0},{"scaleX": 1, "duration": 0.9, "ease":
 tl.fromTo("#final .place b",{"opacity": 0, "y": 14},{"opacity": 1, "y": 0, "duration": 0.7, "ease": "power3.out", "immediateRender": true},248.510);
 tl.fromTo("#final .stack",{"scale": 1},{"scale": 1.05, "duration": 8.34, "ease": "none", "immediateRender": true},247.060);
 tl.fromTo("#black i",{"opacity": 0},{"opacity": 1, "duration": 1.3, "ease": "power1.inOut", "immediateRender": true},254.000);
-const tc=document.getElementById("tc"),o={s:0};tl.to(o,{s:255.4,duration:255.4,ease:"none",onUpdate(){const s=Math.floor(o.s+1e-4);tc.textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}},0);
 window.__timelines["main"] = tl;
 </script></body></html>
