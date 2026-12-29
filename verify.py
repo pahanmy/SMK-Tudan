@@ -9,6 +9,7 @@ mine = norm(" ".join(s["text"].replace("*", "").replace("|", " ") for s in SEGME
 PEMBETULAN = [("Yang Berhormat Chiew, Yang Berhormat Lee, Yang Berhormat Timbalan Menteri Pendidikan serta Datu Mashitah.",      # nama penuh daripada pengguna
     "Yang Berhormat Chiew Choon Man, Yang Berhormat Dato Sri Lee Kim Shin, Yang Berhormat Datuk Mohamad bin Alamin, Timbalan Menteri Pendidikan II Malaysia, "
     "serta Datuk Masyati binti Abang Ibrahim dari Kementerian Pendidikan Malaysia.")]
+PEMBETULAN.append(("SMK Tudan. Penantian", "SMK TUDAN. Penantian"))
 for a, b in PEMBETULAN: assert a in norm(ORIG); ORIG = norm(ORIG).replace(a, b)
 print("Skrip sama 100% (selain pembetulan nama):", mine == norm(ORIG), "|", len(mine.split()), "perkataan")
 if len(sys.argv) > 1:

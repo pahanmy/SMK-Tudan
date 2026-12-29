@@ -303,7 +303,7 @@ aura_js("dream", a, b); out("#dream", b - .5)
 
 # ---------------- PENUTUP ----------------
 s = S["tutup"]; c = s["chunks"]; sh = [x for x in shots if x["seg"] == "tutup"]; a = s["start"] + .2; fin = c[4][0]["a"] - .5
-clip("close", a, fin + .45, "center", '<div class="veil strong"></div><div class="stack"><div class="c0">SMK Tudan.</div><div class="c1">Penantian berakhir, <span class="hl">masa depan bermula.</span></div>'
+clip("close", a, fin + .45, "center", '<div class="veil strong"></div><div class="stack"><div class="c0">SMK TUDAN.</div><div class="c1">Penantian berakhir, <span class="hl">masa depan bermula.</span></div>'
      '<div class="c2"><b>Bersama</b> membina <span class="hl">potensi.</span></div><div class="c2"><b>Bersama</b> mencipta <span class="hl">kecemerlangan!</span></div></div>', 40)
 tw("#close .veil", dict(opacity=0), dict(opacity=1), a, .5)
 for q in range(4):

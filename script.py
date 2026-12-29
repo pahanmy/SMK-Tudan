@@ -118,7 +118,7 @@ SEGMENTS = [
 
     # ---------- PENUTUP ----------
     dict(id="tutup", mode="closing", gap=0.4, hold=4.2,
-         text="SMK Tudan. | Penantian berakhir, masa depan bermula. | Bersama membina potensi. | "
+         text="SMK TUDAN. | Penantian berakhir, masa depan bermula. | Bersama membina potensi. | "
               "Bersama mencipta kecemerlangan! | SMK TUDAN – MIRI, SARAWAK.",
          shots=[("0605", 14, 1, "in", "wipe"), ("0606", 12, 1.15, "in", "fade")]),
 ]
@@ -128,5 +128,5 @@ KAD_MASA = [("0613", 0.4), ("0663", 0.6), ("0661", 0.4), ("0602", 60)]
 # Nama dan jawatan seperti diberi oleh pengguna: (nama, jawatan, perkataan pencetus, kejadian ke-)
 PEMIMPIN = [("YB Chiew Choon Man", "Ahli Parlimen P219 Miri<br>Timbalan Menteri Pelancongan, Seni dan Budaya Malaysia", "Yang", 1),
             ("YB Dato Sri Lee Kim Shin", "ADUN N.75 Senadin, Miri, Sarawak", "Yang", 2),
-            ("YB Datuk Mohamad bin Alamin", "Timbalan Menteri Pendidikan II Malaysia", "Yang", 3),
+            ("YB Datuk Mohamad bin Alamin", "Pernah berkhidmat sebagai<br>Timbalan Menteri Pendidikan II Malaysia", "Yang", 3),
             ("Datuk Masyati binti Abang Ibrahim", "Kementerian Pendidikan Malaysia", "serta", 1)]

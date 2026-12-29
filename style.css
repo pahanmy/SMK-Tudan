@@ -106,7 +106,7 @@ svg{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:
 #fcam{position:absolute;inset:0;transform-origin:960px 510px}
 .ghost{position:absolute;right:60px;top:40px;font:800 900px/1 "Outfit";color:#9fb8ff;opacity:0}
 .panel h3.side{left:920px;right:auto;top:96px;text-align:left;font-size:50px;line-height:1.15}
-.col{position:absolute;left:920px;top:262px;width:930px}
-.col .nm{margin-bottom:30px;padding:2px 0 2px 32px}
+.col{position:absolute;left:920px;top:240px;width:930px}
+.col .nm{margin-bottom:20px;padding:2px 0 2px 32px}
 .col .nm b{display:block;font-size:52px;line-height:1.15;text-shadow:0 2px 14px rgba(3,6,24,.8)}
 .col .nm small{font-size:32px;line-height:1.3;margin-top:4px;color:#dfe7ff;text-shadow:0 2px 10px rgba(3,6,24,.8)}
