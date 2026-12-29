@@ -34,10 +34,10 @@ SEGMENTS = [
     dict(id="sebalik", mode="timeline",
          text="Di sebalik terbinanya sekolah ini, | tersimpan sebuah *perjalanan panjang* | "
               "yang melibatkan *perancangan*, *usaha* | dan *komitmen* pelbagai pihak.",
-         shots=[("0601", 52, 1, "in", "wipe"), ("0601", 100, 1, "out", "push")]),
+         shots=[("0601", 52, 1, "in", "wipe"), ("0601", 62.5, 1, "out", "push")]),
     dict(id="penantian", mode="timeline", gap=1.0,
          text="Sebuah *penantian* yang akhirnya | menemukan titik *penyelesaian*.",
-         shots=[("0601", 138.5, 1, "in", "zoom")]),
+         shots=[("0601", 97, 1, "in", "zoom")]),
 
     # ---------- PENYERAHAN PROJEK ----------
     dict(id="serah1", mode="flow",
@@ -51,10 +51,10 @@ SEGMENTS = [
     dict(id="serah3", mode="flow", gap=0.8,
          text="*Amanah* ini kemudiannya diserahkan | kepada *Pejabat Pendidikan Daerah Miri* | "
               "bagi memastikan persediaan dan pengoperasian | sekolah dapat dilaksanakan.",
-         shots=[("0662", 0.4, 1, "right", "push"), ("0627", 1.0, 1, "in", "zoom"), ("0601", 70, 1.1, "up", "push")]),
+         shots=[("0662", 0.4, 1, "right", "push"), ("0627", 3.2, 1, "in", "zoom"), ("0601", 70, 1.1, "up", "push")]),
     dict(id="tiga", mode="kinetic", gap=1.0,
          text="*Tiga* peringkat penyerahan. | *Satu* amanah besar. | *Satu* harapan untuk masa depan pendidikan.",
-         shots=[("0631", 0.6, 1, "in", "push"), ("0601", 198, 1, "right", "push"), ("0601", 213, 1.3, "in", "zoom")]),
+         shots=[("0601", 123, 1, "in", "push"), ("0601", 198, 1, "right", "push"), ("0601", 213, 1.3, "in", "zoom")]),
 
     # ---------- LAWATAN PEMIMPIN ----------
     dict(id="usaha",
