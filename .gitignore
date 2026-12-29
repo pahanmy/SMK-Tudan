@@ -8,3 +8,7 @@ snapshots/
 __pycache__/
 build/
 assets/sfx/sfx.wav
+vo/takes/
+vo/takes.json
+vo/pick.json
+vo/voice.wav

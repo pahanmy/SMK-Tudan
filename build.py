@@ -1,8 +1,9 @@
 """Bina index.html (HyperFrames) daripada script.py.
 
 PREVIEW=1 (lalai)  : tera kecil PREVIEW + kod masa di penjuru.
-vo/timings.json    : jika wujud {"id": {"start": s, "words": [[mula, tamat], ...]}} – masa sebenar suara asal
-                     digunakan menggantikan anggaran; vo/voice.wav dimasukkan sebagai trek suara.
+vo/timings.json    : jika wujud {"id": [{"file", "dur", "words": [[mula, tamat], ...]}, ...]} (satu entri setiap ayat,
+                     masa relatif kepada fail) – masa sebenar suara menggantikan anggaran. Kedudukan ditulis ke
+                     build/voice.json untuk voice_mix.py, yang menghasilkan vo/voice.wav.
 """
 import html, json, os, re
 from script import SEGMENTS
@@ -19,10 +20,16 @@ def syl(w):
     return max(1, len(re.findall(r"[aeiou]", re.sub("ai|au|oi", "a", w.lower()))))
 
 
-t, segs, shots, cues = 0.0, [], [], []
+t, segs, shots, cues, place = 0.0, [], [], [], []
+PAUSE = 0.42                # jeda antara ayat dalam segmen yang sama
 for s in SEGMENTS:
     s = dict(s); start = t; cur = t + s.get("pre", 0.35)
-    chunks = []; wi = 0
+    chunks = []; wi = 0; spoken = []
+    if VO and s["text"]:
+        p = cur
+        for k, u in enumerate(VO[s["id"]]):
+            place.append(dict(file=u["file"], at=round(p, 3)))
+            spoken += [[p + a, p + b] for a, b in u["words"]]; p += u["dur"] + PAUSE
     for ch in [c.strip() for c in s["text"].split("|") if c.strip()]:
         ws, hl = [], False
         for tok in ch.split():
@@ -30,7 +37,7 @@ for s in SEGMENTS:
             if tok.count("*") == 1: hl = not hl
             w = tok.replace("*", "")
             d = syl(w) / RATE + 0.03
-            if VO: a, b = VO[s["id"]]["words"][wi]
+            if VO: a, b = spoken[wi]
             else: a, b = cur, cur + d
             ws.append(dict(w=w, a=round(a, 3), b=round(b, 3), hl=on)); wi += 1
             cur = b + (.42 if w.endswith("...") else .34 if re.search(r"[.!]$", w) else .2 if w.endswith(",") else 0)
@@ -43,6 +50,9 @@ TOTAL = round(t, 2)
 problems = []
 for i, s in enumerate(segs):
     W = sum(x[2] for x in s["shots"]); c = s["start"]; D = s["end"] - s["start"]
+    if s["id"] == "inilah":                          # dedahkan tajuk tepat ketika nama sekolah disebut
+        f = (s["chunks"][0][1]["a"] - .35 - c) / D
+        s["shots"] = [(*x[:2], w, *x[3:]) for x, w in zip(s["shots"], (f, 1 - f))]; W = 1
     for j, (src, tin, w, mv, tr) in enumerate(s["shots"]):
         d = D * w / W; last = i == len(segs) - 1 and j == len(s["shots"]) - 1
         dur = d + (0 if last else XF)                 # ekor bertindih di bawah syot berikut
@@ -57,6 +67,7 @@ for i, s in enumerate(segs):
         c += d
 if problems: print("KLIP TERLALU PENDEK:\n  " + "\n  ".join(problems))
 json.dump(shots, open(f"{ROOT}/build/shots.json", "w"), indent=1)
+json.dump(dict(total=TOTAL, place=place), open(f"{ROOT}/build/voice.json", "w"), indent=1)
 
 S = {s["id"]: s for s in segs}
 def wt(sid, word, k=0):
@@ -260,7 +271,7 @@ cues += [[f0 + .5, "rise"], [f0 + .5, "impact"]]
 clip("black", TOTAL - 1.4, TOTAL, "blk", "<i></i>", 90); tw("#black i", dict(opacity=0), dict(opacity=1), TOTAL - 1.4, 1.3, "power1.inOut")
 
 cues.sort(); json.dump(dict(total=TOTAL, cues=cues), open(f"{ROOT}/build/cues.json", "w"))
-audio = f'<audio id="sfx" src="assets/sfx/sfx.wav" data-start="0" data-duration="{TOTAL}" data-volume="1"></audio>'
+audio = f'<audio id="sfx" src="assets/sfx/sfx.wav" data-start="0" data-duration="{TOTAL}" data-volume="{0.6 if VO else 1}"></audio>'
 if VO: audio += f'<audio id="voice" src="vo/voice.wav" data-start="0" data-duration="{TOTAL}" data-volume="1"></audio>'
 if PREVIEW:
     clip("pv", 0, TOTAL, "pv", 'PREVIEW <b id="tc">00:00</b>', 95)

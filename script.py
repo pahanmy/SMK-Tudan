@@ -13,7 +13,7 @@ SEGMENTS = [
     dict(id="hook", mode="hook", pre=1.2, gap=0.9,
          text="Setiap *impian* bermula dengan sebuah *harapan*.",
          shots=[("0602", 146, 1, "in", "fade")]),
-    dict(id="title", mode="title", hold=4.6, gap=0, text="",
+    dict(id="title", mode="title", hold=4.0, gap=0, text="",
          shots=[("0605", 3, 1, "out", "zoom")]),
     dict(id="perjalanan", text="Setiap *perjalanan* mempunyai | *kisahnya* yang tersendiri.",
          shots=[("0611", 3.2, 1, "in", "fade")]),
@@ -21,7 +21,7 @@ SEGMENTS = [
          shots=[("0625", 2.4, 1, "in", "fade")]),
     dict(id="kini", text="Kini, sebuah *lembaran baharu* pendidikan | bermula di daerah *Miri, Sarawak*.",
          shots=[("0601", 231, 1, "up", "wipe")]),
-    dict(id="inilah", mode="reveal", hold=4.8, gap=0,
+    dict(id="inilah", mode="reveal", hold=3.4, gap=0,
          text="Inilah... SEKOLAH MENENGAH KEBANGSAAN TUDAN!",
          shots=[("0647", 5.4, 0.27, "in", "fade"), ("0606", 6, 0.73, "in", "zoom")]),
 
@@ -117,7 +117,7 @@ SEGMENTS = [
          shots=[("0601", 237, 1, "up", "fade")]),
 
     # ---------- PENUTUP ----------
-    dict(id="tutup", mode="closing", gap=0.4, hold=6.0,
+    dict(id="tutup", mode="closing", gap=0.4, hold=4.2,
          text="SMK Tudan. | Penantian berakhir, masa depan bermula. | Bersama membina potensi. | "
               "Bersama mencipta kecemerlangan! | SMK TUDAN – MIRI, SARAWAK.",
          shots=[("0605", 14, 1, "in", "wipe"), ("0606", 12, 1.15, "in", "fade")]),
