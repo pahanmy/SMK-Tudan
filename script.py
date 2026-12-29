@@ -54,7 +54,7 @@ SEGMENTS = [
          shots=[("0662", 0.4, 1, "right", "push"), ("0627", 3.2, 1, "in", "zoom"), ("0601", 70, 1.1, "up", "push")]),
     dict(id="tiga", mode="kinetic", gap=1.0,
          text="*Tiga* peringkat penyerahan. | *Satu* amanah besar. | *Satu* harapan untuk masa depan pendidikan.",
-         shots=[("0601", 123, 1, "in", "push"), ("0601", 198, 1, "right", "push"), ("0601", 213, 1.3, "in", "zoom")]),
+         shots=[("0601", 128, 1, "in", "push"), ("0601", 198, 1, "right", "push"), ("0601", 213, 1.3, "in", "zoom")]),
 
     # ---------- LAWATAN PEMIMPIN ----------
     dict(id="usaha",
@@ -101,7 +101,7 @@ SEGMENTS = [
     dict(id="bimbingan", gap=1.0,
          text="Dengan bimbingan *guru*, | sokongan *ibu bapa* | dan kerjasama *masyarakat*, | "
               "SMK Tudan berhasrat menjadi sebahagian | daripada *perjalanan kejayaan* setiap murid.",
-         shots=[("0658", 0.3, 0.7, "in", "push"), ("0615", 0.1, 0.8, "in", "push"), ("0660", 0.4, 1.4, "right", "zoom")]),
+         shots=[("0658", 0.3, 0.7, "in", "push"), ("0615", 0.1, 0.8, "left", "push"), ("0660", 0.4, 1.4, "right", "zoom")]),
 
     # ---------- JEMPUTAN ----------
     dict(id="kepada", text="Kepada *ibu bapa* dan *penjaga* | di sekitar daerah Miri...", gap=0.8,
