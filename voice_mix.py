@@ -13,6 +13,6 @@ with wave.open(raw, "wb") as w:
     w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(mix * .7, -1, 1) * 32767).astype("<i2").tobytes())
 eq = "highpass=f=75,equalizer=f=220:t=q:w=1:g=1.2,equalizer=f=3200:t=q:w=1.1:g=1.5,acompressor=threshold=-22dB:ratio=2.2:attack=12:release=160,aresample=48000"
 m = json.loads(re.search(r"\{[^{}]*\}\s*$", subprocess.run(["ffmpeg", "-hide_banner", "-i", raw, "-af", eq + ",loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr)[0])
-gain = -16 - float(m["input_i"])
+gain = -19.01 - float(m["input_i"])                    # -3 dB: mono disalin ke dua saluran
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"{eq},volume={gain:.2f}dB,alimiter=limit=0.8:level=0,pan=stereo|c0=c0|c1=c0", "-c:a", "pcm_s16le", f"{ROOT}/vo/voice.wav"], check=True)
 print("suara siap, gain %.1f dB" % gain)

@@ -52,8 +52,10 @@ def one(s):
     dst = f"{OUT}/{s['file']}"
     stamp = dst + ".key"
     key = json.dumps([s["src"], s["in"], s["dur"], CRF, 3 if s["src"] in DRONE | EXTERIOR else 4])
-    if os.path.exists(dst) and os.path.exists(stamp) and open(stamp).read() == key:
-        return
+    if os.path.exists(dst) and os.path.exists(stamp):
+        o, n = json.loads(open(stamp).read()), json.loads(key)
+        if o[:2] == n[:2] and o[3:] == n[3:] and o[2] >= n[2]:     # klip sedia ada cukup panjang
+            return
     if s["src"].endswith(".JPG"):
         p = f"{SRC}/DJI_{s['src']}"
         run("-i", p, "-vf", "scale=2880:-2," + grade(s["src"], p, 0), "-q:v", "2", dst)

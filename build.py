@@ -46,6 +46,7 @@ for s in SEGMENTS:
     end = cur + s.get("gap", .5) + s.get("hold", 0)
     s.update(start=round(start, 3), end=round(end, 3), chunks=chunks); segs.append(s); t = end
 TOTAL = round(t, 2)
+json.dump([[w['w'], w['a'], w['b']] for s in segs for c in s['chunks'] for w in c], open(f"{ROOT}/build/words.json", "w"))
 
 problems = []
 for i, s in enumerate(segs):
