@@ -85,3 +85,28 @@ svg{fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:
 .pv{inset:auto 0 auto auto;right:44px;top:34px;width:auto;height:auto;padding:8px 16px;background:rgba(5,8,24,.78);font-size:24px;font-weight:600}
 .pv b{font-weight:800;font-variant-numeric:tabular-nums}
 .veil.dk{background:radial-gradient(ellipse at center,rgba(5,9,34,.76),rgba(5,9,34,.55) 65%,rgba(5,9,28,.72))}
+
+/* v4: panel bergerak */
+.veil.lite{background:linear-gradient(160deg,rgba(7,14,44,.72),rgba(20,14,62,.58))}
+.aura,.streak{position:absolute;inset:0;overflow:hidden}
+.aura u{position:absolute;border-radius:50%;width:1100px;height:1100px}
+.aura .b1{left:-200px;top:-300px;background:radial-gradient(circle,rgba(64,140,255,.42),transparent 65%)}
+.aura .b2{left:1000px;top:100px;background:radial-gradient(circle,rgba(146,98,255,.42),transparent 65%)}
+.aura .b3{left:500px;top:300px;background:radial-gradient(circle,rgba(40,200,255,.24),transparent 65%)}
+.streak i{position:absolute;left:0;width:520px;height:3px;background:linear-gradient(90deg,transparent,rgba(150,205,255,.75))}
+.streak i:nth-child(1){top:8%}.streak i:nth-child(2){top:27%;opacity:.5}.streak i:nth-child(3){top:44%;opacity:.7}.streak i:nth-child(4){top:63%;opacity:.4}
+.streak i:nth-child(5){top:72%}.streak i:nth-child(6){top:18%;opacity:.4}.streak i:nth-child(7){top:90%;opacity:.6}
+.panel h3,.node b,.dn b,.krow span{text-shadow:0 2px 16px rgba(3,6,24,.8)}
+.frame{position:absolute;overflow:hidden;border-radius:14px;border:4px solid #dbe6ff;background:#0a1030;z-index:146;box-shadow:0 26px 60px rgba(2,4,20,.55)}
+.frame.big{left:437px;top:48px;width:1046px;height:785px;z-index:2}
+.frame.kad{top:285px;width:400px;height:225px}
+.blurbg{filter:blur(26px) brightness(.62) saturate(1.1);transform:scale(1.12)}
+.tint{position:absolute;inset:0;background:linear-gradient(140deg,rgba(24,50,140,.35),rgba(70,40,150,.35))}
+#time h3{top:120px}#time .line{left:285px;top:622px;width:1350px}#time .node{top:560px}
+#fcam{position:absolute;inset:0;transform-origin:960px 510px}
+.ghost{position:absolute;right:60px;top:40px;font:800 900px/1 "Outfit";color:#9fb8ff;opacity:0}
+.panel h3.side{left:920px;right:auto;top:96px;text-align:left;font-size:50px;line-height:1.15}
+.col{position:absolute;left:920px;top:262px;width:930px}
+.col .nm{margin-bottom:30px;padding:2px 0 2px 32px}
+.col .nm b{display:block;font-size:52px;line-height:1.15;text-shadow:0 2px 14px rgba(3,6,24,.8)}
+.col .nm small{font-size:32px;line-height:1.3;margin-top:4px;color:#dfe7ff;text-shadow:0 2px 10px rgba(3,6,24,.8)}

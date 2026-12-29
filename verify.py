@@ -6,7 +6,9 @@ from script import SEGMENTS
 ORIG = open("skrip_asal.txt", encoding="utf8").read()
 norm = lambda s: re.sub(r"\s+", " ", s).strip()
 mine = norm(" ".join(s["text"].replace("*", "").replace("|", " ") for s in SEGMENTS))
-print("Skrip sama 100%:", mine == norm(ORIG), "|", len(mine.split()), "perkataan")
+PEMBETULAN = [("Datu Mashitah", "Datuk Masyati")]      # nama dibetulkan oleh pengguna
+for a, b in PEMBETULAN: ORIG = ORIG.replace(a, b)
+print("Skrip sama 100% (selain pembetulan nama):", mine == norm(ORIG), "|", len(mine.split()), "perkataan")
 if len(sys.argv) > 1:
     import cv2
     vid, model = sys.argv[1:3]

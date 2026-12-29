@@ -10,15 +10,15 @@ R = [s for s in shots if s["seg"] == "inilah"][1]["start"] + .75            # ta
 W = json.load(open(f"{ROOT}/build/words.json")); F = [a for w, a, b in W if w == "SMK"][-1] - .1 if [1 for w, *_ in W if w == "SMK"] else TOTAL - 7
 # (mula, lapisan, kekuatan)
 SEC = [(0, "pad piano", .55), (ST["title"] + .6, "pad piano str", .75), (ST["perjalanan"], "pad piano cello", .6), (R, "pad piano str cello bass arp hit", 1.0),
-       (ST["sebalik"], "pad piano cello", .55), (ST["serah1"], "pad piano cello pizz", .62), (ST["tiga"], "pad piano str cello bass hit", .85),
-       (ST["usaha"], "pad piano cello pizz", .62), (ST["hadir"], "pad piano str cello bass arp pizz", .8), (ST["bukan"], "pad piano", .5),
+       (ST["sebalik"], "pad piano str cello pizz arp", .7), (ST["serah1"], "pad piano cello bass pizz arp hit", .78), (ST["serah2"], "pad piano cello bass pizz arp beat", .82), (ST["serah3"], "pad piano str cello bass pizz arp beat", .88), (ST["tiga"], "pad piano str cello bass arp beat hit", .98),
+       (ST["usaha"], "pad piano str cello bass pizz arp beat", .8), (ST["hadir"], "pad piano str cello bass arp pizz beat", .9), (ST["bukan"], "pad piano", .5),
        (ST["tempat"], "pad piano str cello mel", .75), (ST["bimbingan"], "pad piano str cello bass mel", .82), (ST["kepada"], "pad piano cello", .6),
        (ST["jadikan"], "pad piano str cello bass arp", .85), (ST["tutup"], "pad piano str cello bass arp mel hit", 1.0), (F, "end", 1.0)]
 #  akord: (bass, [nada]) – D major
 P = [(38, [62, 66, 69, 74]), (37, [61, 64, 69, 73]), (35, [59, 62, 66, 74]), (43, [59, 62, 67, 69]),
      (42, [62, 66, 69, 74]), (43, [59, 62, 67, 74]), (40, [59, 64, 67, 74]), (45, [61, 64, 69, 74])]
 MEL = [[78, 76], [76, 73], [74, 78], [79, 78, 74], [81, 78], [79, 74], [76, 79], [78, 76]]
-CH = dict(piano=(0, 0, 92), pad=(1, 89, 62), str=(2, 48, 74), cello=(3, 42, 66), bass=(4, 43, 60), pizz=(5, 45, 58), arp=(6, 46, 60), mel=(7, 60, 58), hit=(8, 47, 70))
+CH = dict(piano=(0, 0, 92), pad=(1, 89, 62), str=(2, 48, 74), cello=(3, 42, 66), bass=(4, 43, 60), pizz=(5, 45, 58), arp=(6, 46, 60), mel=(7, 60, 58), hit=(8, 47, 70), beat=(10, 116, 46))
 ev = []
 def note(ch, p, t, d, v):
     v = max(8, min(112, int(v + random.uniform(-4, 4)))); t = max(0, t + random.uniform(0, .012))
@@ -46,6 +46,8 @@ for n, (a, lay, g) in enumerate(SEC):
             for q in range(0, 8, 2): note("arp", c[(q // 2) % 4] + 12, t + q * e + e, e * 2, 40 * g)
         if "pizz" in lay:
             for q in (0, 3, 4, 6): note("pizz", (root + 24) if q == 0 else c[q % 3], t + q * e, e, 46 * g)
+        if "beat" in lay:
+            for q, vv in ((0, 62), (3, 40), (4, 52), (7, 38)): note("beat", 50 if q in (0, 4) else 57, t + q * e, e, vv * g)
         if "mel" in lay:
             m = MEL[(ci - 1) % 8]
             for q, p in enumerate(m): note("mel", p - 12, t + q * L / len(m), L / len(m) * 1.02, 50 * g)
